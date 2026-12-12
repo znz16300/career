@@ -92,3 +92,35 @@ h1, h2, h3 { line-height: 1.25; font-family: var(--font-heading); }
   .theme-switcher { order: 1; gap: 0.25rem; }
   .theme-switcher__btn { width: 20px; height: 20px; box-shadow: inset 0 0 0 2px var(--color-surface); }
 }
+
+/* Анімації */
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes logo-in {
+  from { opacity: 0; transform: scale(0.9) rotate(-4deg); }
+  to { opacity: 0.95; transform: none; }
+}
+.page-enter { animation: fade-in-up 0.35s ease-out backwards; }
+.reveal { animation: fade-in-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.hero__logo--anim { animation: logo-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s backwards; }
+
+/* Плавна зміна кольорів під час перемикання теми */
+.header, .card, .step, .notice, .footer, .hero, .nav__link, .btn {
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s, transform 0.2s, box-shadow 0.2s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+.card__more { transition: letter-spacing 0.2s; }
+.card:hover .card__more { letter-spacing: 0.03em; }
+
+/* Мобільне меню розгортається плавно */
+@media (max-width: 760px) {
+  .nav--open { animation: fade-in-up 0.25s ease-out both; }
+}
+
+/* Для тих, у кого в системі вимкнено анімації */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

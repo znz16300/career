@@ -42,7 +42,10 @@ export default function Layout() {
         </div>
       </header>
       <main className="main">
-        <Outlet />
+        {/* key змінюється з адресою, тож кожна нова сторінка з'являється з анімацією */}
+        <div key={location.pathname} className="page-enter">
+          <Outlet />
+        </div>
       </main>
       <footer className="footer">
         <div className="container">
