@@ -1,0 +1,4 @@
+.quiz { display: grid; gap: 6px; }
+.quiz__q { margin: 0 0 4px; font-weight: 600; }
+.quiz label { cursor: pointer; }
+.quiz__result { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #eef6ff; }
