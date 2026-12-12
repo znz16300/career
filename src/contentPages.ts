@@ -30,6 +30,13 @@ const images = import.meta.glob<string>(
   { eager: true, query: '?url', import: 'default' },
 )
 
+// Файли для вставок: model.html, model.js, style.css у теці сторінки
+const embedFiles = import.meta.glob<string>('../content/pages/**/*.{html,js,css}', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
+
 /** Знаходить малюнок: спершу в теці сторінки, потім у public/ */
 function resolveImage(folder: string, src: string): string {
   const clean = src.trim()
@@ -57,16 +64,93 @@ function parseFrontMatter(raw: string) {
 
 const YOUTUBE = /^\s*https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})\S*\s*$/
 
-/** Рядок, де є лише посилання на YouTube, стає вбудованим відео */
+/** Рядок, де є лише посилання на YouTube, стає вбудованим відео (крім рядків усередині ```-блоків) */
 function embedVideos(body: string) {
+  let inFence = false
   return body
     .split('\n')
     .map((line) => {
-      const m = line.match(YOUTUBE)
+      if (/^\s*(```|~~~)/.test(line)) inFence = !inFence
+      const m = inFence ? null : line.match(YOUTUBE)
       if (!m) return line
       return `\n<div class="video"><iframe src="https://www.youtube.com/embed/${m[1]}" title="Відео" loading="lazy" allowfullscreen allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>\n`
     })
     .join('\n')
+}
+
+// ---------- Вставки з HTML і JavaScript ----------
+// Блок ```вставка … ``` показується на сторінці в окремому «віконці» (iframe).
+// Скрипти всередині працюють, але не можуть зламати сам сайт.
+
+/** Назви блоків, які вважаються вставкою */
+const EMBED_LANGS = ['вставка', 'embed']
+/** Налаштування, які можна написати на початку блоку */
+const EMBED_OPTIONS: Record<string, string> = {
+  'файл': 'file', file: 'file',
+  'висота': 'height', height: 'height',
+  'назва': 'title', title: 'title',
+}
+
+const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+
+/** Знаходить файл вставки в теці сторінки */
+function findEmbedFile(folder: string, name: string) {
+  return embedFiles[`${folder}/${name.trim().replace(/^\.\//, '')}`]
+}
+
+/** У вставленому HTML підставляє файли з теки сторінки: скрипти, стилі й малюнки */
+function inlineLocalFiles(folder: string, html: string) {
+  const isLocal = (src: string) => !/^(https?:|data:|\/\/|#|mailto:)/.test(src.trim())
+  return html
+    .replace(/<script\b([^>]*?)\bsrc=["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (all, a, src, b) => {
+      if (!isLocal(src)) return all
+      const code = findEmbedFile(folder, src)
+      return code === undefined ? all : `<script${a}${b}>\n${code.replace(/<\/script/gi, '<\\/script')}\n</script>`
+    })
+    .replace(/<link\b[^>]*?\bhref=["']([^"']+\.css)["'][^>]*>/gi, (all, href) => {
+      if (!isLocal(href)) return all
+      const css = findEmbedFile(folder, href)
+      return css === undefined ? all : `<style>\n${css}\n</style>`
+    })
+    .replace(/\b(src|href)=["']([^"']+\.(?:png|jpe?g|webp|gif|svg))["']/gi, (all, attr, src) => {
+      if (!isLocal(src)) return all
+      const url = images[`${folder}/${src.trim().replace(/^\.\//, '')}`]
+      return url ? `${attr}="${new URL(url, document.baseURI).href}"` : all
+    })
+}
+
+// Скрипт, що повідомляє сайту висоту вставки, щоб віконце не мало прокрутки
+const AUTO_HEIGHT = `<script>(function(){function s(){parent.postMessage({careerEmbedHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*')}addEventListener('load',s);if(window.ResizeObserver)new ResizeObserver(s).observe(document.documentElement);s();setTimeout(s,500);setTimeout(s,2000)})()</script>`
+const BASE_STYLE = `<style>html,body{margin:0;padding:0}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;color:#1f2933;padding:4px}img,video,iframe{max-width:100%}</style>`
+
+function embedError(text: string) {
+  return `<div class="embed embed--error">⚠️ ${escapeAttr(text)}</div>\n`
+}
+
+/** Перетворює вміст блоку ```вставка на iframe */
+function renderEmbed(folder: string, text: string) {
+  const lines = text.split('\n')
+  const opts: Record<string, string> = {}
+  while (lines.length) {
+    const m = lines[0].match(/^\s*([A-Za-zА-Яа-яІіЇїЄєҐґ]+)\s*:\s*(.+?)\s*$/)
+    const key = m && EMBED_OPTIONS[m[1].toLowerCase()]
+    if (!key) break
+    opts[key] = m[2]
+    lines.shift()
+  }
+  let code = lines.join('\n').trim()
+  if (opts.file) {
+    const file = findEmbedFile(folder, opts.file)
+    if (file === undefined) return embedError(`Вставка: не знайдено файл «${opts.file}» у теці сторінки.`)
+    code = opts.file.toLowerCase().endsWith('.js') ? `${code}\n<script>\n${file.replace(/<\/script/gi, '<\\/script')}\n</script>` : `${file}\n${code}`
+  }
+  if (!code) return embedError('Вставка порожня: допишіть HTML-код або рядок «файл: назва.html».')
+
+  const height = opts.height?.match(/^\d+/)?.[0]
+  const title = opts.title || 'Інтерактивна вставка'
+  const doc = `<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${BASE_STYLE}</head><body>\n${inlineLocalFiles(folder, code)}\n${height ? '' : AUTO_HEIGHT}</body></html>`
+  const style = `height:${height ?? 150}px`
+  return `<div class="embed"><iframe class="embed__frame${height ? '' : ' embed__frame--auto'}" title="${escapeAttr(title)}" style="${style}" loading="lazy" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads" allow="fullscreen; clipboard-write; autoplay; encrypted-media" srcdoc="${escapeAttr(doc)}"></iframe></div>\n`
 }
 
 function render(folder: string, body: string) {
@@ -86,6 +170,11 @@ function render(folder: string, body: string) {
         const t = title ? ` title="${title}"` : ''
         const target = external ? ' target="_blank" rel="noopener"' : ''
         return `<a href="${href}"${t}${target}>${text}</a>`
+      },
+      code(token) {
+        const lang = (token.lang || '').trim().split(/\s+/)[0].toLowerCase()
+        if (EMBED_LANGS.includes(lang)) return renderEmbed(folder, token.text)
+        return false // звичайний блок коду
       },
       table(token) {
         // стандартна таблиця, обгорнута в блок, що прокручується на телефоні
