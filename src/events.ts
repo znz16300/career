@@ -187,7 +187,7 @@ export function eventMedia(e: SiteEvent): MediaItem[] {
     kind: 'photo',
     url,
     thumb: photoSrc(url, 400),
-    src: photoSrc(url, 1600),
+    src: photoSrc(url, 1280),
   }))
   const videos: MediaItem[] = (e.videos ?? []).map((url) => {
     const yt = youtubeId(url)

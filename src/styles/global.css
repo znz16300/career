@@ -175,9 +175,9 @@ h1, h2, h3 { line-height: 1.25; font-family: var(--font-heading); }
 .event__toggle { background: none; border: 0; padding: 0; color: var(--color-primary); font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Слайдер на весь екран */
-.lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(12, 12, 12, 0.97); backdrop-filter: blur(6px); animation: lightbox-in 0.15s ease-out; }
+.lightbox { position: fixed; inset: 0; z-index: 100; background: #111; animation: lightbox-in 0.15s ease-out; }
 @keyframes lightbox-in { from { opacity: 0; } }
-.lightbox__viewport { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
+.lightbox__viewport { position: absolute; inset: 0; overflow: hidden; contain: strict; touch-action: pan-y; cursor: grab; user-select: none; }
 .lightbox__viewport:active { cursor: grabbing; }
 .lightbox__track { display: flex; height: 100%; transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1); will-change: transform; backface-visibility: hidden; }
 .lightbox__track.lightbox__track--still { transition: none !important; }
@@ -187,7 +187,7 @@ h1, h2, h3 { line-height: 1.25; font-family: var(--font-heading); }
   .lightbox__track { transition: transform 0.35s ease-out !important; }
 }
 .lightbox__slide { flex: 0 0 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 4rem 5rem 5rem; }
-.lightbox__img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); pointer-events: none; }
+.lightbox__img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; pointer-events: none; }
 .lightbox__video { width: min(100%, 1000px); aspect-ratio: 16 / 9; max-height: 100%; }
 .lightbox__video iframe { width: 100%; height: 100%; border: 0; border-radius: 6px; }
 .lightbox__nav, .lightbox__close { position: absolute; z-index: 2; background: rgba(255, 255, 255, 0.12); color: #fff; border: 0; cursor: pointer; display: grid; place-items: center; }
