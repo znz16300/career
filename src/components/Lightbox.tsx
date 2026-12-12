@@ -58,6 +58,40 @@ export default function Lightbox({ items, start, title, onClose }: Props) {
     return () => cancelAnimationFrame(id)
   }, [animate])
 
+  // Свайп двома пальцями на тачпаді (Mac) приходить як прокрутка вбік.
+  // Стрічка йде за пальцями, а коли рух стихає — догортає або повертається.
+  const wheel = useRef({ dx: 0, timer: 0, lockUntil: 0 })
+  const goRef = useRef(go)
+  goRef.current = go
+  useEffect(() => {
+    const el = viewport.current
+    if (!el || !loop) return
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
+      e.preventDefault() // не даємо Chrome сприйняти жест як «Назад»
+      const w = wheel.current
+      if (performance.now() < w.lockUntil) return // догасає інерція попереднього змаху
+      const width = el.clientWidth
+      w.dx = Math.max(-width, Math.min(width, w.dx - e.deltaX))
+      setDx(w.dx)
+      window.clearTimeout(w.timer)
+      const finish = (turn: boolean) => {
+        const moved = w.dx
+        w.dx = 0
+        setAnimate(true)
+        setDx(0)
+        if (turn) {
+          w.lockUntil = performance.now() + 450
+          goRef.current(moved < 0 ? 1 : -1)
+        }
+      }
+      if (Math.abs(w.dx) > width * 0.25) finish(true)
+      else w.timer = window.setTimeout(() => finish(Math.abs(w.dx) > width * 0.08), 140)
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [loop])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
