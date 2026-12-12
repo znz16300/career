@@ -8,6 +8,12 @@
 [`content/site.json`](content/site.json). Відредагуйте його прямо на GitHub
 (кнопка ✏️), збережіть, і за кілька хвилин сайт оновиться.
 
+## Тести «Пізнай себе»
+
+Кожен тест — окремий файл у теці [`content/tests/`](content/tests/), тексти сторінки —
+у [`content/self.json`](content/self.json). Щоб додати тест, покладіть у теку ще один
+файл. Формат описано в [`docs/tests.md`](docs/tests.md).
+
 ## Малюнки розділів
 
 Малюнки лежать у теці `public/illustrations/`, а в `content/site.json` у кожного
