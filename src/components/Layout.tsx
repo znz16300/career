@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { site } from '../site'
+import ThemeSwitcher from './ThemeSwitcher'
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -37,6 +38,7 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
+          <ThemeSwitcher />
         </div>
       </header>
       <main className="main">

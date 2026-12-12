@@ -1,20 +1,12 @@
 :root {
-  /* Палітра за логотипом ліцею: чорне «гравюрне» чорнило на теплому папері */
-  --color-primary: #161616;
-  --color-primary-dark: #0b0b0b;
-  --color-accent: #ffffff;
-  --color-text: #1a1a1a;
-  --color-muted: #5f5b55;
-  --color-bg: #f6f4ef;
-  --color-surface: #ffffff;
-  --color-border: #e2ded6;
+  /* Кольори задаються темами у themes.css */
   --radius: 14px;
-  --shadow: 0 6px 18px rgba(0, 0, 0, 0.10);
   --font-heading: Georgia, 'Times New Roman', serif;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--color-text);
   background: var(--color-bg);
   line-height: 1.6;
+  transition: background-color 0.2s, color 0.2s;
 }
 
 * { box-sizing: border-box; }
@@ -30,28 +22,28 @@ h1, h2, h3 { line-height: 1.25; font-family: var(--font-heading); }
 .header { background: var(--color-surface); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 10; }
 .header__inner { display: flex; align-items: center; gap: 1rem; padding-block: 0.75rem; flex-wrap: wrap; }
 .logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: inherit; margin-right: auto; }
-.logo__mark { width: 48px; height: 48px; }
+.logo__mark { width: 48px; height: 48px; filter: var(--logo-filter); }
 .logo__title { display: block; font-weight: 700; font-family: var(--font-heading); font-size: 1.1rem; }
 .logo__school { display: block; font-size: 0.8rem; color: var(--color-muted); }
 .nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
 .nav__link { padding: 0.4rem 0.75rem; border-radius: 8px; text-decoration: none; color: var(--color-text); font-size: 0.95rem; }
 .nav__link:hover { background: var(--color-bg); }
-.nav__link.active { background: var(--color-primary); color: #fff; }
+.nav__link.active { background: var(--color-primary); color: var(--color-on-primary); }
 .menu-toggle { display: none; background: none; border: 1px solid var(--color-border); border-radius: 8px; font-size: 1.3rem; padding: 0.2rem 0.6rem; cursor: pointer; }
 
 /* Перший екран */
-.hero { background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary)); color: #fff; }
+.hero { background: var(--hero-bg); color: var(--hero-text); }
 .hero__wrap { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-block: 3.5rem; }
 .hero__inner { max-width: 640px; }
-.hero__logo { width: min(320px, 32vw); flex: none; filter: invert(1); opacity: 0.95; }
-.hero__eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; color: #cfcac0; margin: 0 0 0.5rem; }
+.hero__logo { width: min(320px, 32vw); flex: none; filter: var(--hero-logo-filter); opacity: 0.95; }
+.hero__eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; color: var(--hero-muted); margin: 0 0 0.5rem; }
 .hero__title { font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 1rem; }
 .hero__text { font-size: 1.15rem; opacity: 0.92; margin: 0 0 2rem; }
 .hero__actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 
 .btn { display: inline-block; padding: 0.75rem 1.4rem; border-radius: 999px; font-weight: 600; text-decoration: none; }
-.btn--primary { background: #fff; color: var(--color-primary-dark); }
-.btn--ghost { border: 2px solid rgba(255, 255, 255, 0.6); color: #fff; }
+.btn--primary { background: var(--hero-text); color: var(--hero-btn-text); }
+.btn--ghost { border: 2px solid var(--hero-muted); color: var(--hero-text); }
 .btn:hover { filter: brightness(1.05); }
 
 /* Блоки */
@@ -68,22 +60,35 @@ h1, h2, h3 { line-height: 1.25; font-family: var(--font-heading); }
 
 .steps { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
 .step { display: flex; gap: 1rem; padding: 1.25rem; background: var(--color-surface); border-radius: var(--radius); border: 1px solid var(--color-border); }
-.step__num { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-primary); font-weight: 700; color: #fff; font-family: var(--font-heading); }
+.step__num { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-primary); font-weight: 700; color: var(--color-on-primary); font-family: var(--font-heading); }
 .step__title { margin: 0 0 0.25rem; font-size: 1.05rem; }
 .step__text { margin: 0; color: var(--color-muted); }
 
 .breadcrumbs { color: var(--color-muted); font-size: 0.9rem; }
-.notice { margin-block: 1.5rem; padding: 1rem 1.25rem; background: #efebe3; border-left: 4px solid var(--color-primary); border-radius: 8px; }
+.notice { margin-block: 1.5rem; padding: 1rem 1.25rem; background: var(--notice-bg); border-left: 4px solid var(--color-primary); border-radius: 8px; }
 
 /* Підвал */
-.footer { margin-top: 3rem; padding-block: 2rem; background: var(--color-primary-dark); color: rgba(255, 255, 255, 0.85); font-size: 0.95rem; }
+.footer { margin-top: 3rem; padding-block: 2rem; background: var(--footer-bg); color: var(--footer-text); font-size: 0.95rem; }
 .footer p { margin: 0.25rem 0; }
 .footer__copy { opacity: 0.7; font-size: 0.85rem; }
 
 @media (max-width: 760px) {
-  .menu-toggle { display: block; }
-  .nav { display: none; width: 100%; flex-direction: column; }
+  .menu-toggle { display: block; order: 2; }
+  .nav { display: none; width: 100%; flex-direction: column; order: 3; }
   .nav--open { display: flex; }
   .hero__wrap { flex-direction: column-reverse; align-items: flex-start; padding-block: 2.5rem; }
   .hero__logo { width: 160px; }
+}
+
+/* Перемикач тем */
+.theme-switcher { display: flex; align-items: center; gap: 0.35rem; }
+.theme-switcher__btn { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--color-border); cursor: pointer; padding: 0; background: var(--swatch); box-shadow: inset 0 0 0 3px var(--color-surface); }
+.theme-switcher__btn[aria-pressed='true'] { border-color: var(--color-text); }
+.theme-switcher__btn:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .header__inner { gap: 0.5rem; }
+  .logo__mark { width: 40px; height: 40px; }
+  .theme-switcher { order: 1; gap: 0.25rem; }
+  .theme-switcher__btn { width: 20px; height: 20px; box-shadow: inset 0 0 0 2px var(--color-surface); }
 }

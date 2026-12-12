@@ -1,0 +1,94 @@
+/*
+  Теми сайту. Щоб додати нову тему:
+  1) скопіюйте один блок [data-theme='...'] і змініть кольори;
+  2) додайте тему до списку в src/themes.ts.
+*/
+
+/* Папір — за логотипом ліцею: чорне «чорнило» на теплому папері */
+:root,
+[data-theme='paper'] {
+  --color-primary: #161616;
+  --color-on-primary: #ffffff;
+  --color-text: #1a1a1a;
+  --color-muted: #5f5b55;
+  --color-bg: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-border: #e2ded6;
+  --notice-bg: #efebe3;
+  --hero-bg: linear-gradient(135deg, #0b0b0b, #1f1f1f);
+  --hero-text: #ffffff;
+  --hero-muted: #cfcac0;
+  --hero-btn-text: #0b0b0b;
+  --footer-bg: #0b0b0b;
+  --footer-text: rgba(255, 255, 255, 0.85);
+  --logo-filter: none;
+  --hero-logo-filter: invert(1);
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  color-scheme: light;
+}
+
+/* Ніч — темна тема */
+[data-theme='night'] {
+  --color-primary: #ece8df;
+  --color-on-primary: #121212;
+  --color-text: #ece8df;
+  --color-muted: #a8a29a;
+  --color-bg: #121212;
+  --color-surface: #1c1c1c;
+  --color-border: #2e2e2e;
+  --notice-bg: #242322;
+  --hero-bg: linear-gradient(135deg, #1c1c1c, #2a2826);
+  --hero-text: #f5f2ea;
+  --hero-muted: #a8a29a;
+  --hero-btn-text: #121212;
+  --footer-bg: #0a0a0a;
+  --footer-text: rgba(255, 255, 255, 0.75);
+  --logo-filter: invert(1);
+  --hero-logo-filter: invert(1);
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+/* Озеро — синя тема */
+[data-theme='lake'] {
+  --color-primary: #1f4e79;
+  --color-on-primary: #ffffff;
+  --color-text: #1b2733;
+  --color-muted: #566573;
+  --color-bg: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-border: #d9e2ec;
+  --notice-bg: #e3edf6;
+  --hero-bg: linear-gradient(135deg, #12304d, #1f4e79);
+  --hero-text: #ffffff;
+  --hero-muted: #b9cde0;
+  --hero-btn-text: #12304d;
+  --footer-bg: #12304d;
+  --footer-text: rgba(255, 255, 255, 0.85);
+  --logo-filter: none;
+  --hero-logo-filter: invert(1);
+  --shadow: 0 6px 18px rgba(18, 48, 77, 0.12);
+  color-scheme: light;
+}
+
+/* Очерет — зелена тема */
+[data-theme='reed'] {
+  --color-primary: #2f5d3a;
+  --color-on-primary: #ffffff;
+  --color-text: #1e2a20;
+  --color-muted: #5b6b5d;
+  --color-bg: #f3f5ef;
+  --color-surface: #ffffff;
+  --color-border: #dde4d6;
+  --notice-bg: #e6eedf;
+  --hero-bg: linear-gradient(135deg, #1d3a25, #2f5d3a);
+  --hero-text: #ffffff;
+  --hero-muted: #c3d6c2;
+  --hero-btn-text: #1d3a25;
+  --footer-bg: #1d3a25;
+  --footer-text: rgba(255, 255, 255, 0.85);
+  --logo-filter: none;
+  --hero-logo-filter: invert(1);
+  --shadow: 0 6px 18px rgba(29, 58, 37, 0.12);
+  color-scheme: light;
+}
