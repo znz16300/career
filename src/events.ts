@@ -9,6 +9,10 @@ export interface SiteEvent {
   place?: string
   description?: string
   link?: string
+  /** Посилання на фото (у т. ч. файли Google Диска з форми) */
+  photos?: string[]
+  /** Посилання на відео (YouTube або Google Диск) */
+  videos?: string[]
 }
 
 interface EventsConfig {
@@ -81,43 +85,59 @@ export function parseCsv(text: string): string[][] {
 }
 
 // Які заголовки стовпців таблиці відповідають яким полям події.
-// Порівнюємо за початком назви, тож «Назва події» і «Назва» однаково підходять.
-const COLUMNS: Record<keyof SiteEvent | 'show', string[]> = {
-  title: ['назва'],
+// Порівнюємо за початком назви без урахування регістру, тож «Назва події»,
+// «Назва» і «Заголовок події» однаково підходять.
+type Field = 'title' | 'date' | 'stamp' | 'time' | 'place' | 'description' | 'link' | 'show'
+const COLUMNS: Record<Field, string[]> = {
+  title: ['назва', 'заголовок'],
   date: ['дата'],
+  stamp: ['позначка часу', 'timestamp'],
   time: ['час'],
   place: ['місце'],
-  description: ['опис'],
+  description: ['опис', 'текст'],
   link: ['посилання'],
   show: ['показ', 'опубл'],
 }
+/** Стовпці з фото й відео: їх може бути кілька, беремо всі. */
+const isPhotoColumn = (n: string) => n.includes('фото')
+const isVideoColumn = (n: string) => n.includes('відео') || n.includes('video')
 
 const YES = ['так', '+', 'yes', 'true', 'показати', 'опублікувати', '✓', '✔']
+
+const splitUrls = (v: string) => v.split(/[\s,;]+/).filter((u) => /^https?:\/\//.test(u))
 
 /** Перетворює CSV з таблиці відповідей Google Форми на список подій. */
 export function eventsFromCsv(text: string): SiteEvent[] {
   const [header, ...rows] = parseCsv(text)
   if (!header) return []
   const names = header.map((h) => h.trim().toLowerCase())
-  const col = (key: keyof typeof COLUMNS) =>
-    names.findIndex((n) => COLUMNS[key].some((p) => n.startsWith(p)))
+  const media = (n: string) => isPhotoColumn(n) || isVideoColumn(n)
+  const col = (key: Field) =>
+    names.findIndex((n) => !media(n) && COLUMNS[key].some((p) => n.startsWith(p)))
   const idx = Object.fromEntries(
-    (Object.keys(COLUMNS) as (keyof typeof COLUMNS)[]).map((k) => [k, col(k)]),
-  ) as Record<keyof typeof COLUMNS, number>
+    (Object.keys(COLUMNS) as Field[]).map((k) => [k, col(k)]),
+  ) as Record<Field, number>
+  const photoCols = names.flatMap((n, i) => (isPhotoColumn(n) ? [i] : []))
+  const videoCols = names.flatMap((n, i) => (isVideoColumn(n) ? [i] : []))
 
   const get = (r: string[], i: number) => (i >= 0 ? (r[i] ?? '').trim() : '')
-  const events: SiteEvent[] = []
+  const urls = (r: string[], cols: number[]) => cols.flatMap((i) => splitUrls(get(r, i)))
+
   // Модерація: на сайт потрапляють лише рядки, де модератор написав «так»
   // у стовпці «Показати». Без такого стовпця з таблиці не показуємо нічого.
   if (idx.show < 0) {
     console.warn('У таблиці подій немає стовпця «Показати», тож жодна подія з неї не публікується.')
     return []
   }
+  const events: SiteEvent[] = []
   for (const r of rows) {
     if (!YES.includes(get(r, idx.show).toLowerCase())) continue
     const title = get(r, idx.title)
-    const date = normalizeDate(get(r, idx.date))
+    // Якщо у формі немає питання «Дата», беремо дату надсилання форми.
+    const date = normalizeDate(get(r, idx.date)) ?? normalizeDate(get(r, idx.stamp))
     if (!title || !date) continue
+    const photos = urls(r, photoCols)
+    const videos = urls(r, videoCols)
     events.push({
       title,
       date,
@@ -125,9 +145,35 @@ export function eventsFromCsv(text: string): SiteEvent[] {
       place: get(r, idx.place) || undefined,
       description: get(r, idx.description) || undefined,
       link: get(r, idx.link) || undefined,
+      photos: photos.length ? photos : undefined,
+      videos: videos.length ? videos : undefined,
     })
   }
   return events
+}
+
+/** Ідентифікатор файлу Google Диска з посилання виду …open?id=… або …/file/d/…/ */
+export function driveId(url: string): string | null {
+  return (
+    url.match(/drive\.google\.com\/.*[?&]id=([\w-]+)/)?.[1] ??
+    url.match(/drive\.google\.com\/file\/d\/([\w-]+)/)?.[1] ??
+    null
+  )
+}
+
+/** Адреса картинки для показу на сайті (для фото з Google Диска — мініатюра). */
+export function photoSrc(url: string, width = 800): string {
+  const id = driveId(url)
+  return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${width}` : url
+}
+
+/** Адреса для вбудовування відео (YouTube або Google Диск); null, якщо вбудувати не можна. */
+export function videoEmbed(url: string): string | null {
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/)
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`
+  const id = driveId(url)
+  if (id) return `https://drive.google.com/file/d/${id}/preview`
+  return null
 }
 
 function sortByDate(list: SiteEvent[]): SiteEvent[] {
