@@ -13,6 +13,21 @@
 Події можна додавати через Google Форму (з модерацією) або прямо у файлі
 [`content/events.json`](content/events.json). Покрокова інструкція:
 [docs/events.md](docs/events.md).
+## Тести «Пізнай себе»
+
+Кожен тест — окремий файл у теці [`content/tests/`](content/tests/), тексти сторінки —
+у [`content/self.json`](content/self.json). Щоб додати тест, покладіть у теку ще один
+файл. Формат описано в [`docs/tests.md`](docs/tests.md).
+
+## Малюнки розділів
+
+Малюнки лежать у теці `public/illustrations/`, а в `content/site.json` у кожного
+розділу є поле `"image"`. Підходять контурні SVG або PNG із прозорим тлом:
+сайт сам фарбує їх у кольори вибраної теми.
+
+## Теми
+
+Кольори тем описано в `src/styles/themes.css`, список тем у `src/themes.ts`.
 
 ## Для розробника
 

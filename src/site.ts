@@ -5,6 +5,8 @@ export interface Section {
   icon: string
   title: string
   text: string
+  /** Шлях до малюнка в теці public/, наприклад illustrations/self.svg */
+  image?: string
 }
 
 export interface Step {
@@ -17,6 +19,7 @@ export interface SiteConfig {
   siteTitle: string
   heroTitle: string
   heroText: string
+  heroImage?: string
   sections: Section[]
   steps: Step[]
   contacts: string
