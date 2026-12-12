@@ -112,9 +112,8 @@ export default function EventList({ events, past = false, openKey, onOpenChange 
       {viewer && (
         <Lightbox
           items={eventMedia(viewer.event)}
-          index={viewer.index}
+          start={viewer.index}
           title={viewer.event.title}
-          onIndex={(index) => setViewer({ ...viewer, index })}
           onClose={() => setViewer(null)}
         />
       )}
