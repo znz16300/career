@@ -5,7 +5,8 @@ export default function HomePage() {
   return (
     <>
       <section className="hero">
-        <div className="container hero__inner">
+        <div className="container hero__wrap">
+        <div className="hero__inner">
           <p className="hero__eyebrow">{site.schoolName} · профорієнтація</p>
           <h1 className="hero__title">{site.heroTitle}</h1>
           <p className="hero__text">{site.heroText}</p>
@@ -17,6 +18,8 @@ export default function HomePage() {
               Переглянути професії
             </Link>
           </div>
+        </div>
+          <img className="hero__logo" src="./logo.svg" alt={site.schoolName} />
         </div>
       </section>
 

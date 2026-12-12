@@ -16,7 +16,7 @@ export default function Layout() {
       <header className="header">
         <div className="container header__inner">
           <Link to="/" className="logo">
-            <span className="logo__mark" aria-hidden>★</span>
+            <img className="logo__mark" src="./logo.svg" alt="" />
             <span>
               <span className="logo__title">{site.siteTitle}</span>
               <span className="logo__school">{site.schoolName}</span>
