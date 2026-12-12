@@ -13,12 +13,11 @@ export default function HomePage() {
           <h1 className="hero__title">{site.heroTitle}</h1>
           <p className="hero__text">{site.heroText}</p>
           <div className="hero__actions">
-            <Link to={`/${site.sections[0].id}`} className="btn btn--primary">
-              Почати з тестів
-            </Link>
-            <Link to={`/${site.sections[1].id}`} className="btn btn--ghost">
-              Переглянути професії
-            </Link>
+            {site.heroButtons.map((b, i) => (
+              <Link key={b.link} to={`/${b.link}`} className={`btn ${i === 0 ? 'btn--primary' : 'btn--ghost'}`}>
+                {b.text}
+              </Link>
+            ))}
           </div>
         </div>
           {site.heroImage && <Illustration src={site.heroImage} className="hero__art hero__art--anim" />}

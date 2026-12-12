@@ -5,6 +5,7 @@ import EventsPage from './pages/EventsPage'
 import SectionPage from './pages/SectionPage'
 import SelfPage from './pages/SelfPage'
 import TestPage from './pages/TestPage'
+import ContentPageView from './pages/ContentPageView'
 import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="self" element={<SelfPage />} />
         <Route path="self/:testId" element={<TestPage />} />
         <Route path=":sectionId" element={<SectionPage />} />
+        <Route path=":sectionId/:pageId" element={<ContentPageView />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
