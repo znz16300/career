@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { site } from '../site'
+import UpcomingEvents from '../components/UpcomingEvents'
 import Illustration from '../components/Illustration'
 
 export default function HomePage() {
@@ -48,6 +49,8 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      <UpcomingEvents />
 
       <section className="container block">
         <h2 className="block__title">Як обрати професію: три кроки</h2>
