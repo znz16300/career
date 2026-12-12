@@ -1,9 +1,13 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import EventList from '../components/EventList'
+import Pagination from '../components/Pagination'
 import { eventsConfig } from '../events'
 import { site } from '../site'
 import { useEvents } from '../useEvents'
+
+/** Скільки минулих подій на одній сторінці. */
+const PAST_PER_PAGE = 10
 
 export default function EventsPage() {
   const section = site.sections.find((s) => s.id === 'events')
@@ -11,6 +15,19 @@ export default function EventsPage() {
   // Одна розгорнута подія на всю сторінку: відкриття іншої згортає попередню.
   const [openKey, setOpenKey] = useState<string | null>(null)
   const formUrl = eventsConfig.googleFormUrl?.trim()
+
+  // Минулі події — сторінками по PAST_PER_PAGE. Номер сторінки в адресі (…/events?page=2),
+  // тож кнопка «Назад» у браузері й посилання на сторінку працюють.
+  const [params, setParams] = useSearchParams()
+  const pastHeading = useRef<HTMLHeadingElement>(null)
+  const pages = Math.max(1, Math.ceil(past.length / PAST_PER_PAGE))
+  const page = Math.min(pages, Math.max(1, Number(params.get('page')) || 1))
+  const pastOnPage = past.slice((page - 1) * PAST_PER_PAGE, page * PAST_PER_PAGE)
+  const goToPage = (p: number) => {
+    setParams(p > 1 ? { page: String(p) } : {})
+    setOpenKey(null)
+    pastHeading.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   return (
     <section className="container block">
@@ -40,8 +57,11 @@ export default function EventsPage() {
 
       {past.length > 0 && (
         <>
-          <h2 className="events__heading">Минулі</h2>
-          <EventList events={past} past openKey={openKey} onOpenChange={setOpenKey} />
+          <h2 ref={pastHeading} className="events__heading">
+            Минулі{pages > 1 && <span className="events__count"> · сторінка {page} з {pages}</span>}
+          </h2>
+          <EventList events={pastOnPage} past openKey={openKey} onOpenChange={setOpenKey} />
+          <Pagination page={page} pages={pages} onPage={goToPage} />
         </>
       )}
     </section>
