@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { applyTheme, themes } from '../themes'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { applyTheme, currentTheme, groupNames, loadThemeFonts, themes } from '../themes'
+
+const groups = ['bold', 'classic'] as const
 
 export default function ThemeSwitcher() {
-  const [current, setCurrent] = useState(
-    () => document.documentElement.dataset.theme ?? themes[0].id,
-  )
+  const [current, setCurrent] = useState(currentTheme)
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const active = themes.find((t) => t.id === current) ?? themes[0]
 
-  // Закривати список кліком поза ним або клавішею Esc
   useEffect(() => {
     if (!open) return
+    // Підвантажити шрифти всіх тем, щоб у списку було видно, як виглядає кожна
+    themes.forEach((t) => loadThemeFonts(t.id))
     const onClick = (e: MouseEvent) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false)
     }
@@ -31,34 +32,41 @@ export default function ThemeSwitcher() {
         className="theme-switcher__toggle"
         aria-haspopup="true"
         aria-expanded={open}
-        title="Змінити тему"
+        title="Змінити стиль сайту"
         onClick={() => setOpen((v) => !v)}
       >
         <span className="theme-switcher__swatch" style={{ '--swatch': active.swatch } as CSSProperties} />
-        <span className="theme-switcher__label">Тема</span>
+        <span className="theme-switcher__label">{active.name}</span>
       </button>
       {open && (
-        <ul className="theme-switcher__list" role="menu" aria-label="Тема сайту">
-          {themes.map((t) => (
-            <li key={t.id}>
-              <button
-                type="button"
-                role="menuitemradio"
-                aria-checked={current === t.id}
-                className="theme-switcher__item"
-                onClick={() => {
-                  applyTheme(t.id)
-                  setCurrent(t.id)
-                  setOpen(false)
-                }}
-              >
-                <span className="theme-switcher__swatch" style={{ '--swatch': t.swatch } as CSSProperties} />
-                <span>
-                  <span className="theme-switcher__name">{t.name}</span>
-                  <span className="theme-switcher__desc">{t.description}</span>
-                </span>
-              </button>
-            </li>
+        <ul className="theme-switcher__list" role="menu" aria-label="Стиль сайту">
+          {groups.map((g) => (
+            <Fragment key={g}>
+              <li className="theme-switcher__group" role="presentation">{groupNames[g]}</li>
+              {themes
+                .filter((t) => t.group === g)
+                .map((t) => (
+                  <li key={t.id} role="none">
+                    <button
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={current === t.id}
+                      className="theme-switcher__item"
+                      onClick={() => {
+                        applyTheme(t.id)
+                        setCurrent(t.id)
+                        setOpen(false)
+                      }}
+                    >
+                      <span className="theme-switcher__swatch" style={{ '--swatch': t.swatch } as CSSProperties} />
+                      <span className="theme-switcher__text">
+                        <span className="theme-switcher__name" data-theme={t.id}>{t.name}</span>
+                        <span className="theme-switcher__desc">{t.description}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+            </Fragment>
           ))}
         </ul>
       )}
