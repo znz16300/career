@@ -140,12 +140,26 @@ const fileEvents: SiteEvent[] = eventsConfig.events
   .map((e) => ({ ...e, date: normalizeDate(e.date) ?? '' }))
   .filter((e) => e.title && e.date)
 
+/**
+ * Приймає як посилання «Опублікувати в Інтернеті → CSV», так і звичайне
+ * посилання на таблицю з адресного рядка (…/edit#gid=…). Друге перетворюємо
+ * на CSV-вивантаження; для нього таблиця має бути відкрита
+ * «Усім, хто має посилання → Читач».
+ */
+export function csvUrl(raw: string): string {
+  const url = raw.trim()
+  const m = url.match(/docs\.google\.com\/spreadsheets\/d\/([\w-]{20,})/)
+  if (!m || /output=csv|tqx=out:csv|format=csv/.test(url)) return url
+  const gid = url.match(/[#?&]gid=(\d+)/)?.[1]
+  return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv${gid ? `&gid=${gid}` : ''}`
+}
+
 let cache: Promise<SiteEvent[]> | null = null
 
 /** Усі події: з файлу content/events.json і (якщо налаштовано) з Google Таблиці. */
 export function loadEvents(): Promise<SiteEvent[]> {
   if (cache) return cache
-  const url = eventsConfig.googleSheetCsvUrl?.trim()
+  const url = eventsConfig.googleSheetCsvUrl?.trim() && csvUrl(eventsConfig.googleSheetCsvUrl)
   const fromSheet: Promise<SiteEvent[]> = url
     ? fetch(url)
         .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
