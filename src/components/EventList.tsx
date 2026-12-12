@@ -61,8 +61,14 @@ export default function EventList({ events, past = false, openKey, onOpenChange 
           return (
             <li key={key} className={`event ${expanded ? 'event--open' : ''}`}>
               <div className="event__date">
-                <span className="event__day">{Number(e.date.slice(8, 10))}</span>
-                <span className="event__month">{formatDate(e.date).split(' ')[1]}</span>
+                {e.date ? (
+                  <>
+                    <span className="event__day">{Number(e.date.slice(8, 10))}</span>
+                    <span className="event__month">{formatDate(e.date).split(' ')[1]}</span>
+                  </>
+                ) : (
+                  <span className="event__day">?</span>
+                )}
               </div>
               <div className="event__body">
                 <h3 className="event__title">{e.title}</h3>

@@ -2,7 +2,7 @@ import config from '../content/events.json'
 
 /** Одна подія, як її бачить сайт. */
 export interface SiteEvent {
-  /** Дата у форматі РРРР-ММ-ДД */
+  /** Дата у форматі РРРР-ММ-ДД (порожня, якщо дату не вказано) */
   date: string
   time?: string
   title: string
@@ -133,8 +133,9 @@ export function eventsFromCsv(text: string): SiteEvent[] {
     if (!YES.includes(get(r, idx.show).toLowerCase())) continue
     const title = get(r, idx.title)
     // Дата події береться лише зі стовпця «Дата…» (дата надсилання форми не враховується).
-    const date = normalizeDate(get(r, idx.date))
-    if (!title || !date) continue
+    // Подія без дати не зникає: її видно в кінці «Минулих» з позначкою «Дата не вказана».
+    const date = normalizeDate(get(r, idx.date)) ?? ''
+    if (!title) continue
     const photos = urls(r, photoCols)
     const videos = urls(r, videoCols)
     events.push({
@@ -218,7 +219,7 @@ function sortByDate(list: SiteEvent[]): SiteEvent[] {
 
 const fileEvents: SiteEvent[] = eventsConfig.events
   .map((e) => ({ ...e, date: normalizeDate(e.date) ?? '' }))
-  .filter((e) => e.title && e.date)
+  .filter((e) => e.title)
 
 /**
  * Приймає як посилання «Опублікувати в Інтернеті → CSV», так і звичайне
@@ -257,6 +258,7 @@ const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 
 
 /** «20 січня 2027» */
 export function formatDate(iso: string): string {
+  if (!iso) return 'Дата не вказана'
   const [y, m, d] = iso.split('-').map(Number)
   return `${d} ${MONTHS[m - 1]} ${y}`
 }
