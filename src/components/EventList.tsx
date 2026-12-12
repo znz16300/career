@@ -1,68 +1,122 @@
-import { formatDate, photoSrc, videoEmbed, type SiteEvent } from '../events'
+import { useState } from 'react'
+import { eventMedia, formatDate, type MediaItem, type SiteEvent } from '../events'
+import Lightbox from './Lightbox'
+
+/** Ключ, за яким запам'ятовуємо, яка подія розгорнута. */
+export const eventKey = (e: SiteEvent) => `${e.date}|${e.title}`
 
 interface Props {
   events: SiteEvent[]
   past?: boolean
-  /** Короткий вигляд для головної: обрізаний текст, до 3 фото, без відео. */
-  compact?: boolean
+  /** Ключ розгорнутої події. Якщо не передано, список сам пам'ятає розгорнуту подію. */
+  openKey?: string | null
+  onOpenChange?: (key: string | null) => void
 }
 
-/** Ховає фото, яке не вдалося завантажити (наприклад, файл на Диску закритий). */
+/** Скільки мініатюр показувати у згорнутій події. */
+const PREVIEW = 4
+/** Текст, довший за це, у згорнутому вигляді обрізається. */
+const LONG_TEXT = 220
+
+/** Ховає мініатюру, яку не вдалося завантажити (наприклад, файл на Диску закритий). */
 const hideBroken = (e: React.SyntheticEvent<HTMLImageElement>) => {
-  const link = e.currentTarget.closest('a')
-  ;(link ?? e.currentTarget).style.display = 'none'
+  const tile = e.currentTarget.closest('button')
+  if (tile) tile.style.display = 'none'
 }
 
-export default function EventList({ events, past = false, compact = false }: Props) {
+function MediaStrip({ media, limit, onPick }: { media: MediaItem[]; limit?: number; onPick: (i: number) => void }) {
+  const shown = limit ? media.slice(0, limit) : media
+  const rest = media.length - shown.length
   return (
-    <ul className={`events ${past ? 'events--past' : ''} ${compact ? 'events--compact' : ''}`}>
-      {events.map((e, i) => {
-        const photos = compact ? e.photos?.slice(0, 3) : e.photos
-        return (
-          <li key={`${e.date}-${e.title}-${i}`} className="event">
-            <div className="event__date">
-              <span className="event__day">{Number(e.date.slice(8, 10))}</span>
-              <span className="event__month">{formatDate(e.date).split(' ')[1]}</span>
-            </div>
-            <div className="event__body">
-              <h3 className="event__title">{e.title}</h3>
-              <p className="event__meta">
-                {formatDate(e.date)}
-                {e.time && <> · {e.time}</>}
-                {e.place && <> · {e.place}</>}
-              </p>
-              {e.description && <p className="event__text">{e.description}</p>}
-              {photos && (
-                <div className="event__photos">
-                  {photos.map((url) => (
-                    <a key={url} href={url} target="_blank" rel="noreferrer">
-                      <img src={photoSrc(url, 600)} alt="" loading="lazy" referrerPolicy="no-referrer" onError={hideBroken} />
+    <div className="event__media">
+      {shown.map((m, i) => (
+        <button key={m.url} type="button" className="event__tile" onClick={() => onPick(i)} aria-label={m.kind === 'video' ? 'Переглянути відео' : 'Переглянути фото'}>
+          {m.thumb ? (
+            <img src={m.thumb} alt="" loading="lazy" referrerPolicy="no-referrer" onError={hideBroken} />
+          ) : (
+            <span className="event__tile-empty" />
+          )}
+          {m.kind === 'video' && <span className="event__play" aria-hidden>▶</span>}
+          {rest > 0 && i === shown.length - 1 && <span className="event__more-count">+{rest}</span>}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export default function EventList({ events, past = false, openKey, onOpenChange }: Props) {
+  const [ownOpen, setOwnOpen] = useState<string | null>(null)
+  const open = openKey !== undefined ? openKey : ownOpen
+  const setOpen = onOpenChange ?? setOwnOpen
+  const [viewer, setViewer] = useState<{ event: SiteEvent; index: number } | null>(null)
+
+  return (
+    <>
+      <ul className={`events ${past ? 'events--past' : ''}`}>
+        {events.map((e) => {
+          const key = eventKey(e)
+          const expanded = open === key
+          const media = eventMedia(e)
+          const collapsible = (e.description?.length ?? 0) > LONG_TEXT || media.length > PREVIEW
+          return (
+            <li key={key} className={`event ${expanded ? 'event--open' : ''}`}>
+              <div className="event__date">
+                {e.date ? (
+                  <>
+                    <span className="event__day">{Number(e.date.slice(8, 10))}</span>
+                    <span className="event__month">{formatDate(e.date).split(' ')[1]}</span>
+                  </>
+                ) : (
+                  <span className="event__day">?</span>
+                )}
+              </div>
+              <div className="event__body">
+                <h3 className="event__title">{e.title}</h3>
+                <p className="event__meta">
+                  {formatDate(e.date)}
+                  {e.time && <> · {e.time}</>}
+                  {e.place && <> · {e.place}</>}
+                </p>
+                {e.description && (
+                  <p className={`event__text ${collapsible && !expanded ? 'event__text--clamp' : ''}`}>{e.description}</p>
+                )}
+                {media.length > 0 && (
+                  <MediaStrip
+                    media={media}
+                    limit={expanded ? undefined : PREVIEW}
+                    onPick={(index) => setViewer({ event: e, index })}
+                  />
+                )}
+                <div className="event__actions">
+                  {collapsible && (
+                    <button
+                      type="button"
+                      className="event__toggle"
+                      aria-expanded={expanded}
+                      onClick={() => setOpen(expanded ? null : key)}
+                    >
+                      {expanded ? 'Бачити менше ▲' : 'Бачити більше ▼'}
+                    </button>
+                  )}
+                  {e.link && (
+                    <a className="event__link" href={e.link} target="_blank" rel="noreferrer">
+                      Посилання →
                     </a>
-                  ))}
+                  )}
                 </div>
-              )}
-              {!compact &&
-                e.videos?.map((url) => {
-                  const src = videoEmbed(url)
-                  return src ? (
-                    <div key={url} className="event__video">
-                      <iframe src={src} title={e.title} allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen loading="lazy" />
-                    </div>
-                  ) : (
-                    <a key={url} className="event__link" href={url} target="_blank" rel="noreferrer">
-                      Переглянути відео →
-                    </a>
-                  )
-                })}
-              {e.link && (
-                <a className="event__link" href={e.link} target="_blank" rel="noreferrer">
-                  Детальніше →
-                </a>
-              )}
-            </div>
-          </li>
-        )
-      })}
-    </ul>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      {viewer && (
+        <Lightbox
+          items={eventMedia(viewer.event)}
+          start={viewer.index}
+          title={viewer.event.title}
+          onClose={() => setViewer(null)}
+        />
+      )}
+    </>
   )
 }

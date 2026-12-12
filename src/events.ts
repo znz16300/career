@@ -2,7 +2,7 @@ import config from '../content/events.json'
 
 /** Одна подія, як її бачить сайт. */
 export interface SiteEvent {
-  /** Дата у форматі РРРР-ММ-ДД */
+  /** Дата у форматі РРРР-ММ-ДД (порожня, якщо дату не вказано) */
   date: string
   time?: string
   title: string
@@ -87,11 +87,10 @@ export function parseCsv(text: string): string[][] {
 // Які заголовки стовпців таблиці відповідають яким полям події.
 // Порівнюємо за початком назви без урахування регістру, тож «Назва події»,
 // «Назва» і «Заголовок події» однаково підходять.
-type Field = 'title' | 'date' | 'stamp' | 'time' | 'place' | 'description' | 'link' | 'show'
+type Field = 'title' | 'date' | 'time' | 'place' | 'description' | 'link' | 'show'
 const COLUMNS: Record<Field, string[]> = {
   title: ['назва', 'заголовок'],
   date: ['дата'],
-  stamp: ['позначка часу', 'timestamp'],
   time: ['час'],
   place: ['місце'],
   description: ['опис', 'текст'],
@@ -133,9 +132,10 @@ export function eventsFromCsv(text: string): SiteEvent[] {
   for (const r of rows) {
     if (!YES.includes(get(r, idx.show).toLowerCase())) continue
     const title = get(r, idx.title)
-    // Якщо у формі немає питання «Дата», беремо дату надсилання форми.
-    const date = normalizeDate(get(r, idx.date)) ?? normalizeDate(get(r, idx.stamp))
-    if (!title || !date) continue
+    // Дата події береться лише зі стовпця «Дата…» (дата надсилання форми не враховується).
+    // Подія без дати не зникає: її видно в кінці «Минулих» з позначкою «Дата не вказана».
+    const date = normalizeDate(get(r, idx.date)) ?? ''
+    if (!title) continue
     const photos = urls(r, photoCols)
     const videos = urls(r, videoCols)
     events.push({
@@ -167,6 +167,41 @@ export function photoSrc(url: string, width = 800): string {
   return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${width}` : url
 }
 
+/** Один елемент каруселі: фото або відео. */
+export interface MediaItem {
+  kind: 'photo' | 'video'
+  /** Оригінальне посилання */
+  url: string
+  /** Маленька картинка для стрічки (для відео може бути порожньою) */
+  thumb?: string
+  /** Велике фото або адреса для вбудовування відео (порожня, якщо відео не вбудовується) */
+  src: string
+}
+
+const youtubeId = (url: string) =>
+  url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/)?.[1]
+
+/** Фото й відео події одним списком для каруселі. */
+export function eventMedia(e: SiteEvent): MediaItem[] {
+  const photos: MediaItem[] = (e.photos ?? []).map((url) => ({
+    kind: 'photo',
+    url,
+    thumb: photoSrc(url, 400),
+    src: photoSrc(url, 1280),
+  }))
+  const videos: MediaItem[] = (e.videos ?? []).map((url) => {
+    const yt = youtubeId(url)
+    const id = driveId(url)
+    return {
+      kind: 'video',
+      url,
+      thumb: yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : id ? photoSrc(url, 400) : undefined,
+      src: videoEmbed(url) ?? '',
+    }
+  })
+  return [...photos, ...videos]
+}
+
 /** Адреса для вбудовування відео (YouTube або Google Диск); null, якщо вбудувати не можна. */
 export function videoEmbed(url: string): string | null {
   const yt = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/)
@@ -184,7 +219,7 @@ function sortByDate(list: SiteEvent[]): SiteEvent[] {
 
 const fileEvents: SiteEvent[] = eventsConfig.events
   .map((e) => ({ ...e, date: normalizeDate(e.date) ?? '' }))
-  .filter((e) => e.title && e.date)
+  .filter((e) => e.title)
 
 /**
  * Приймає як посилання «Опублікувати в Інтернеті → CSV», так і звичайне
@@ -223,6 +258,7 @@ const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 
 
 /** «20 січня 2027» */
 export function formatDate(iso: string): string {
+  if (!iso) return 'Дата не вказана'
   const [y, m, d] = iso.split('-').map(Number)
   return `${d} ${MONTHS[m - 1]} ${y}`
 }

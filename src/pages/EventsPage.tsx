@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import EventList from '../components/EventList'
 import { eventsConfig } from '../events'
@@ -7,6 +8,8 @@ import { useEvents } from '../useEvents'
 export default function EventsPage() {
   const section = site.sections.find((s) => s.id === 'events')
   const { loading, upcoming, past } = useEvents()
+  // Одна розгорнута подія на всю сторінку: відкриття іншої згортає попередню.
+  const [openKey, setOpenKey] = useState<string | null>(null)
   const formUrl = eventsConfig.googleFormUrl?.trim()
 
   return (
@@ -30,7 +33,7 @@ export default function EventsPage() {
       {loading ? (
         <p className="notice">Завантаження подій…</p>
       ) : upcoming.length ? (
-        <EventList events={upcoming} />
+        <EventList events={upcoming} openKey={openKey} onOpenChange={setOpenKey} />
       ) : (
         <p className="notice">Наразі запланованих подій немає. Зазирніть сюди пізніше!</p>
       )}
@@ -38,7 +41,7 @@ export default function EventsPage() {
       {past.length > 0 && (
         <>
           <h2 className="events__heading">Минулі</h2>
-          <EventList events={past} past />
+          <EventList events={past} past openKey={openKey} onOpenChange={setOpenKey} />
         </>
       )}
     </section>
