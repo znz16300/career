@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#e8eef6"/>
+  <rect x="150" y="60" width="340" height="210" rx="14" fill="#1f2a37"/>
+  <rect x="166" y="76" width="308" height="178" rx="6" fill="#0f172a"/>
+  <g font-family="monospace" font-size="18">
+    <text x="182" y="110" fill="#93c5fd">def</text><text x="222" y="110" fill="#e5e7eb">hello():</text>
+    <text x="206" y="140" fill="#fca5a5">print</text><text x="256" y="140" fill="#e5e7eb">(</text><text x="266" y="140" fill="#86efac">"Привіт!"</text><text x="356" y="140" fill="#e5e7eb">)</text>
+    <text x="182" y="180" fill="#e5e7eb">hello()</text>
+    <rect x="182" y="198" width="10" height="20" fill="#e5e7eb"/>
+  </g>
+  <path d="M110 270h420l30 30H80z" fill="#334155"/>
+  <rect x="290" y="282" width="60" height="8" rx="4" fill="#64748b"/>
+</svg>
