@@ -9,7 +9,7 @@ export default function UpcomingEvents() {
   return (
     <section className="container block">
       <h2 className="block__title">Найближчі події</h2>
-      <EventList events={upcoming.slice(0, 3)} compact />
+      <EventList events={upcoming.slice(0, 3)} />
       <Link to="/events" className="card__more">
         Усі події →
       </Link>

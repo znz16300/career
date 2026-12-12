@@ -87,11 +87,10 @@ export function parseCsv(text: string): string[][] {
 // Які заголовки стовпців таблиці відповідають яким полям події.
 // Порівнюємо за початком назви без урахування регістру, тож «Назва події»,
 // «Назва» і «Заголовок події» однаково підходять.
-type Field = 'title' | 'date' | 'stamp' | 'time' | 'place' | 'description' | 'link' | 'show'
+type Field = 'title' | 'date' | 'time' | 'place' | 'description' | 'link' | 'show'
 const COLUMNS: Record<Field, string[]> = {
   title: ['назва', 'заголовок'],
   date: ['дата'],
-  stamp: ['позначка часу', 'timestamp'],
   time: ['час'],
   place: ['місце'],
   description: ['опис', 'текст'],
@@ -133,8 +132,8 @@ export function eventsFromCsv(text: string): SiteEvent[] {
   for (const r of rows) {
     if (!YES.includes(get(r, idx.show).toLowerCase())) continue
     const title = get(r, idx.title)
-    // Якщо у формі немає питання «Дата», беремо дату надсилання форми.
-    const date = normalizeDate(get(r, idx.date)) ?? normalizeDate(get(r, idx.stamp))
+    // Дата події береться лише зі стовпця «Дата…» (дата надсилання форми не враховується).
+    const date = normalizeDate(get(r, idx.date))
     if (!title || !date) continue
     const photos = urls(r, photoCols)
     const videos = urls(r, videoCols)
@@ -165,6 +164,41 @@ export function driveId(url: string): string | null {
 export function photoSrc(url: string, width = 800): string {
   const id = driveId(url)
   return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${width}` : url
+}
+
+/** Один елемент каруселі: фото або відео. */
+export interface MediaItem {
+  kind: 'photo' | 'video'
+  /** Оригінальне посилання */
+  url: string
+  /** Маленька картинка для стрічки (для відео може бути порожньою) */
+  thumb?: string
+  /** Велике фото або адреса для вбудовування відео (порожня, якщо відео не вбудовується) */
+  src: string
+}
+
+const youtubeId = (url: string) =>
+  url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/)?.[1]
+
+/** Фото й відео події одним списком для каруселі. */
+export function eventMedia(e: SiteEvent): MediaItem[] {
+  const photos: MediaItem[] = (e.photos ?? []).map((url) => ({
+    kind: 'photo',
+    url,
+    thumb: photoSrc(url, 400),
+    src: photoSrc(url, 1600),
+  }))
+  const videos: MediaItem[] = (e.videos ?? []).map((url) => {
+    const yt = youtubeId(url)
+    const id = driveId(url)
+    return {
+      kind: 'video',
+      url,
+      thumb: yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : id ? photoSrc(url, 400) : undefined,
+      src: videoEmbed(url) ?? '',
+    }
+  })
+  return [...photos, ...videos]
 }
 
 /** Адреса для вбудовування відео (YouTube або Google Диск); null, якщо вбудувати не можна. */
