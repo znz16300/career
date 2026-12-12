@@ -8,6 +8,12 @@
 [`content/site.json`](content/site.json). Відредагуйте його прямо на GitHub
 (кнопка ✏️), збережіть, і за кілька хвилин сайт оновиться.
 
+## Як додати подію
+
+Події можна додавати через Google Форму (з модерацією) або прямо у файлі
+[`content/events.json`](content/events.json). Покрокова інструкція:
+[docs/events.md](docs/events.md).
+
 ## Для розробника
 
 ```bash
