@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { site } from '../site'
+import Illustration from '../components/Illustration'
 
 export default function HomePage() {
   return (
@@ -19,7 +20,7 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-          <img className="hero__logo hero__logo--anim" src="./logo.svg" alt={site.schoolName} />
+          {site.heroImage && <Illustration src={site.heroImage} className="hero__art hero__art--anim" />}
         </div>
       </section>
 
@@ -33,7 +34,13 @@ export default function HomePage() {
               className="card reveal"
               style={{ animationDelay: `${150 + i * 70}ms` }}
             >
-              <span className="card__icon" aria-hidden>{s.icon}</span>
+              {s.image ? (
+                <span className="card__media">
+                  <Illustration src={s.image} />
+                </span>
+              ) : (
+                <span className="card__icon" aria-hidden>{s.icon}</span>
+              )}
               <h3 className="card__title">{s.title}</h3>
               <p className="card__text">{s.text}</p>
               <span className="card__more">Перейти →</span>

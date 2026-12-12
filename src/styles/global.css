@@ -35,7 +35,7 @@ h1, h2, h3 { line-height: 1.25; font-family: var(--font-heading); }
 .hero { background: var(--hero-bg); color: var(--hero-text); }
 .hero__wrap { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-block: 3.5rem; }
 .hero__inner { max-width: 640px; }
-.hero__logo { width: min(320px, 32vw); flex: none; filter: var(--hero-logo-filter); opacity: 0.95; }
+.illus.hero__art { width: min(360px, 34vw); flex: none; background: var(--hero-text); opacity: 0.9; }
 .hero__eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; color: var(--hero-muted); margin: 0 0 0.5rem; }
 .hero__title { font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 1rem; }
 .hero__text { font-size: 1.15rem; opacity: 0.92; margin: 0 0 2rem; }
@@ -77,20 +77,27 @@ h1, h2, h3 { line-height: 1.25; font-family: var(--font-heading); }
   .nav { display: none; width: 100%; flex-direction: column; order: 3; }
   .nav--open { display: flex; }
   .hero__wrap { flex-direction: column-reverse; align-items: flex-start; padding-block: 2.5rem; }
-  .hero__logo { width: 160px; }
+  .illus.hero__art { width: 200px; }
 }
 
 /* Перемикач тем */
-.theme-switcher { display: flex; align-items: center; gap: 0.35rem; }
-.theme-switcher__btn { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--color-border); cursor: pointer; padding: 0; background: var(--swatch); box-shadow: inset 0 0 0 3px var(--color-surface); }
-.theme-switcher__btn[aria-pressed='true'] { border-color: var(--color-text); }
-.theme-switcher__btn:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+.theme-switcher { position: relative; }
+.theme-switcher__toggle { display: flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.7rem 0.35rem 0.4rem; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.theme-switcher__toggle:hover { border-color: var(--color-text); }
+.theme-switcher__swatch { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--swatch); border: 1px solid var(--color-border); }
+.theme-switcher__list { position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 20; width: 270px; max-height: 70vh; overflow: auto; margin: 0; padding: 0.4rem; list-style: none; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); box-shadow: var(--shadow); animation: fade-in-up 0.2s ease-out both; }
+.theme-switcher__item { display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.5rem 0.6rem; border: 0; border-radius: 10px; background: none; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+.theme-switcher__item:hover, .theme-switcher__item[aria-checked='true'] { background: var(--notice-bg); }
+.theme-switcher__item[aria-checked='true'] .theme-switcher__swatch { outline: 2px solid var(--color-text); outline-offset: 2px; }
+.theme-switcher__name { display: block; font-weight: 600; font-size: 0.95rem; }
+.theme-switcher__desc { display: block; color: var(--color-muted); font-size: 0.8rem; line-height: 1.3; }
 
 @media (max-width: 760px) {
   .header__inner { gap: 0.5rem; }
   .logo__mark { width: 40px; height: 40px; }
-  .theme-switcher { order: 1; gap: 0.25rem; }
-  .theme-switcher__btn { width: 20px; height: 20px; box-shadow: inset 0 0 0 2px var(--color-surface); }
+  .theme-switcher { order: 1; }
+  .theme-switcher__label { display: none; }
+  .theme-switcher__toggle { padding: 0.3rem; }
 }
 
 /* Анімації */
@@ -100,11 +107,11 @@ h1, h2, h3 { line-height: 1.25; font-family: var(--font-heading); }
 }
 @keyframes logo-in {
   from { opacity: 0; transform: scale(0.9) rotate(-4deg); }
-  to { opacity: 0.95; transform: none; }
+  to { opacity: 0.9; transform: none; }
 }
 .page-enter { animation: fade-in-up 0.35s ease-out backwards; }
 .reveal { animation: fade-in-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-.hero__logo--anim { animation: logo-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s backwards; }
+.hero__art--anim { animation: logo-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s backwards; }
 
 /* Плавна зміна кольорів під час перемикання теми */
 .header, .card, .step, .notice, .footer, .hero, .nav__link, .btn {
@@ -123,4 +130,17 @@ h1, h2, h3 { line-height: 1.25; font-family: var(--font-heading); }
 /* Для тих, у кого в системі вимкнено анімації */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Ілюстрації: контур фарбується кольором теми */
+.illus { display: block; aspect-ratio: 3 / 2; width: 100%; background: var(--color-primary); -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.illus.hero__art { aspect-ratio: 4 / 3; }
+.card__media { display: block; margin: -0.4rem -0.4rem 0.4rem; padding: 0.9rem 1.2rem; border-radius: calc(var(--radius) - 4px); background: var(--notice-bg); transition: background-color 0.25s; }
+.card__media .illus { transition: transform 0.3s; }
+.card:hover .card__media .illus { transform: scale(1.05) rotate(-1.5deg); }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+.illus.section-head__art { width: min(260px, 40%); flex: none; }
+@media (max-width: 760px) {
+  .section-head { flex-direction: column-reverse; align-items: flex-start; gap: 0.5rem; }
+  .illus.section-head__art { width: 180px; }
 }
