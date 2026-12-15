@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+<!-- Кольорова ілюстрація. Кольори можна змінити в темі через змінні --ill-* (див. docs/themes.md) -->
+<circle cx="236" cy="62" r="40" fill="var(--ill-sun, #ffc83d)" opacity=".22"/>
+<path d="M10 150H310C312 190 282 236 200 238H64C22 236 8 190 10 150Z" fill="var(--ill-meadow, #74c365)"/>
+<path d="M190 150L230 116L266 142L310 108V150Z" fill="var(--ill-hills, #9bb6e8)"/>
+<path d="M10 150L70 88L104 122L150 66L220 150Z" fill="var(--ill-mountain, #6d83c4)"/>
+<path d="M150 66L135 84L141 80L147 86L153 80L159 86L165 84Z M70 88L56.5 102L62 98L67 103L72 98L77 103L84 102Z" fill="var(--ill-snow, #ffffff)"/>
+<path d="M150 150C120 166 190 180 140 200C110 212 80 218 70 234H130C132 222 148 214 174 202C220 180 150 168 170 150Z" fill="var(--ill-water, #4fb3f0)"/>
+<circle cx="236" cy="62" r="22" fill="var(--ill-sun, #ffc83d)"/>
+<path d="M40 176h52l10 9-10 9H40z" fill="var(--ill-sign, #f4a259)"/>
+<path d="M70 198H20l-8 9 8 9h50z" fill="var(--ill-sign-2, #e9c46a)"/>
+<g fill="none" stroke="var(--ill-line, currentColor)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="236" cy="62" r="22"/>
+<path d="M236 26v-10M236 108v-8M200 62h-10M282 62h-10M211 37l-6-6M267 93l-6-6M211 87l-6 6M267 31l-6 6" stroke="var(--ill-rays, #ffb020)"/>
+<path d="M10 150l60-62 34 34 46-56 70 84"/>
+<path d="M190 150l40-34 36 26 44-34"/>
+<path d="M10 150h300"/>
+<path d="M150 150c-30 16 40 30-10 50-30 12-60 18-70 34"/>
+<path d="M170 150c-20 18 50 30 4 52-26 12-42 20-44 32"/>
+<path d="M56 226v-56"/>
+<path d="M40 176h52l10 9-10 9H40zM70 198H20l-8 9 8 9h50"/>
+<path d="M54 232h4"/>
+</g>
+</svg>

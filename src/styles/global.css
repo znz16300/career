@@ -143,6 +143,9 @@ h1, h2, h3 { line-height: 1.25; font-family: var(--font-heading); font-weight: v
 /* Ілюстрації: контур фарбується кольором теми */
 .illus { display: block; aspect-ratio: 3 / 2; width: 100%; background: var(--color-primary); -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .illus.hero__art { aspect-ratio: 4 / 3; }
+/* Кольорові малюнки (*.color.svg): без маски, контур кольором тексту першого екрана */
+.illus.illus--color { background: none !important; opacity: 1; color: var(--hero-text); -webkit-mask: none; mask: none; }
+.illus--color svg { display: block; width: 100%; height: 100%; }
 .card__media { display: block; margin: -0.4rem -0.4rem 0.4rem; padding: 0.9rem 1.2rem; border-radius: calc(var(--radius) - 4px); background: var(--notice-bg); transition: background-color 0.25s; }
 .card__media .illus { transition: transform 0.3s; }
 .card:hover .card__media .illus { transform: scale(1.05) rotate(-1.5deg); }
